@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Base de dados e métodos — CEAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 960px 540px; margin: 0; }
+  :root {
+    --fundo: #f7f6f2; --tinta: #131313; --tinta-2: #4a4a46; --tinta-3: #77766f;
+    --cartao: #ffffff; --borda: #d6d5d0; --cabecalho: #ededec;
+    --azul: #2a78d6; --laranja: #eb6834;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--fundo); }
+  body { font-family: "Inter", sans-serif; color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 960px; height: 540px; padding: 56px 64px 40px; position: relative; overflow: hidden;
+           page-break-after: always; break-after: page; background: var(--fundo); }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 29px; letter-spacing: -0.2px; margin-bottom: 18px; }
+  h2 { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  p, li { font-size: 13.5px; line-height: 1.45; }
+  .lead { font-size: 15.5px; color: var(--tinta); line-height: 1.4; margin-bottom: 18px; max-width: 800px; }
+  ul { list-style: none; }
+  ul li { padding-left: 13px; position: relative; margin-bottom: 4px; }
+  ul li::before { content: "•"; position: absolute; left: 0; color: var(--tinta); }
+  .pequeno, .pequeno li { font-size: 12px; color: var(--tinta-2); }
+  .nota { position: absolute; left: 64px; right: 64px; bottom: 26px; font-size: 10.5px; color: var(--tinta-3); }
+  .num { position: absolute; right: 30px; bottom: 22px; font-size: 10px; color: var(--tinta-3); }
+  .grade { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g-fig { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  .cartao { background: var(--cartao); border: 1px solid var(--borda); padding: 13px 15px; }
+  .cartao p, .cartao li { font-size: 12.5px; }
+  .rotulo { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--tinta-2); margin-bottom: 4px; font-weight: 500; }
+  .valor { font-family: "Space Grotesk", sans-serif; font-size: 25px; font-weight: 700; line-height: 1.1; }
+  .valor + p { margin-top: 3px; color: var(--tinta-2); font-size: 11.5px; line-height: 1.35; }
+  table { width: 100%; border-collapse: collapse; background: var(--cartao); }
+  th, td { border: 1px solid var(--borda); text-align: left; vertical-align: top; padding: 7px 10px; font-size: 12px; line-height: 1.35; }
+  th { background: var(--cabecalho); font-weight: 600; }
+  td.ref, span.ref { color: var(--tinta-3); font-size: 11px; white-space: nowrap; }
+  table.compacta th, table.compacta td { padding: 5px 9px; font-size: 11.5px; }
+  .figura { background: var(--cartao); border: 1px solid var(--borda); padding: 8px 10px 4px; }
+  .figura img { width: 100%; display: block; }
+  .figura .legenda { font-size: 10.5px; color: var(--tinta-3); padding: 3px 2px 4px; }
+  b, strong { font-weight: 600; }
+  .destaque { color: var(--laranja); }
+  .capa { display: flex; flex-direction: column; justify-content: center; padding-left: 64px; }
+  .capa .sobre { font-size: 12.5px; letter-spacing: 1.4px; color: var(--tinta-2); margin-bottom: 18px; }
+  .capa h1 { font-size: 44px; line-height: 1.12; margin-bottom: 14px; }
+  .capa .sub { font-size: 19px; color: var(--tinta-2); margin-bottom: 20px; }
+  .capa .linha { width: 80px; height: 2px; background: var(--tinta); margin-bottom: 18px; }
+  .capa .autores { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .capa .prof { font-size: 13.5px; color: var(--tinta-2); }
+  .etapas { counter-reset: etapa; }
+  .etapas li { padding-left: 24px; margin-bottom: 7px; }
+  .etapas li::before { counter-increment: etapa; content: counter(etapa); font-family: "Space Grotesk", sans-serif;
+                       font-weight: 700; font-size: 12px; color: var(--tinta); left: 0; top: 0; }
+  code { font-family: "Inter", sans-serif; background: #ecebe6; padding: 0 4px; font-size: 0.92em; }
+</style>
+</head>
+<body>
+
+<!-- 1 · capa -->
+<section class="slide capa">
+  <div class="sobre">MINERAÇÃO DE DADOS | PROJETO FINAL | BASE DE DADOS E MÉTODOS</div>
+  <h1>Anomalias nos gastos da cota<br>parlamentar</h1>
+  <div class="sub">Criação da base de dados, materiais e métodos</div>
+  <div class="linha"></div>
+  <div class="autores">Diogo Lima, Giovanna Oliveira e Sylvio Helt</div>
+  <div class="prof">Prof. Silas Lima Filho | UFRJ</div>
+</section>
+
+<!-- 2 · propósito -->
+<section class="slide">
+  <h1>Propósito e questões de pesquisa</h1>
+  <p class="lead">Identificar gastos e relações deputado-fornecedor atípicos na CEAP para <b>priorizar casos para inspeção</b>.
+    Não há rótulo de irregularidade: anomalia indica caso a examinar, não fraude.</p>
+  <div class="grade g3">
+    <div class="cartao"><h2>P1 · Reembolsos</h2><p>Quais reembolsos fogem do padrão da sua categoria de despesa e da UF do deputado?</p></div>
+    <div class="cartao"><h2>P2 · Deputados</h2><p>Os grupos de deputados formados pelos fornecedores que compartilham coincidem com os partidos?</p></div>
+    <div class="cartao"><h2>P3 · Fornecedores</h2><p>Quais fornecedores concentram deputados ou valores de forma atípica?</p></div>
+  </div>
+  <div class="grade g2" style="margin-top:14px">
+    <div class="cartao"><h2>Escopo</h2><p>Câmara dos Deputados, competências de jan/2023 a dez/2025, fornecedores com CNPJ ou CPF.</p></div>
+    <div class="cartao"><h2>Fora do escopo</h2><p>Senado Federal; afirmar fraude; cruzamento com a base de CNPJ da Receita Federal nesta etapa.</p></div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 · tipo, sujeitos, ambiente -->
+<section class="slide">
+  <h1>Tipo de pesquisa, sujeitos e ambiente</h1>
+  <div class="grade g2" style="grid-template-columns: 1.05fr 1fr;">
+    <table>
+      <tr><th>Critério</th><th>Classificação</th></tr>
+      <tr><td>Abordagem</td><td>Quantitativa, com inspeção qualitativa dos casos de maior escore</td></tr>
+      <tr><td>Natureza</td><td>Aplicada: ranking de casos para controle e auditoria</td></tr>
+      <tr><td>Objetivos</td><td>Exploratória e descritiva (sem rótulo, sem hipótese causal)</td></tr>
+      <tr><td>Procedimento</td><td>Documental, com dados secundários públicos</td></tr>
+    </table>
+    <div class="grade" style="gap:12px">
+      <div class="cartao"><h2>Sujeitos</h2>
+        <p>Não há pessoas participando. As unidades de análise são registros públicos:
+          <b>reembolsos</b>, <b>842 deputados</b> (classificados por partido e UF) e <b>40 mil fornecedores</b>.</p></div>
+      <div class="cartao"><h2>Ambiente</h2>
+        <p>Portal de Dados Abertos da Câmara: fonte oficial, cobre todos os deputados e reembolsos e traz o link da
+          nota fiscal de cada um, o que permite inspecionar os casos.</p></div>
+    </div>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 · extração -->
+<section class="slide">
+  <h1>Extração de dados</h1>
+  <div class="grade g2" style="grid-template-columns: 1.1fr 1fr;">
+    <div>
+      <p class="lead" style="margin-bottom:12px">Arquivos anuais da CEAP: uma linha por documento de reembolso, 32 colunas
+        (deputado, partido, UF, categoria, fornecedor, CNPJ/CPF, datas, valores, link da nota).</p>
+      <ul class="etapas">
+        <li><b>Captura:</b> download de <code>camara.leg.br/cotas/Ano-AAAA.csv.zip</code> (2023, 2024 e 2025)</li>
+        <li><b>Versão registrada:</b> tamanho e <i>hash</i> SHA-256 de cada arquivo, porque a Câmara atualiza os dados</li>
+        <li><b>Leitura:</b> todas as colunas como texto; a conversão de tipos é feita no tratamento</li>
+        <li><b>Integração:</b> os três anos empilhados numa tabela única</li>
+        <li><b>Auxiliares:</b> teto mensal por UF (Ato da Mesa 270/2023) e IPCA mensal (Banco Central)</li>
+      </ul>
+    </div>
+    <div class="grade g2" style="gap:12px; align-content:start">
+      <div class="cartao"><div class="rotulo">Registros</div><div class="valor">674.785</div><p>3 arquivos anuais</p></div>
+      <div class="cartao"><div class="rotulo">Volume bruto</div><div class="valor">239 MB</div><p>CSV, separador <code>;</code></p></div>
+      <div class="cartao"><div class="rotulo">Valor líquido</div><div class="valor">R$ 736 mi</div><p>2023 a 2025</p></div>
+      <div class="cartao"><div class="rotulo">Categorias</div><div class="valor">22</div><p>tipos de despesa</p></div>
+    </div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 · tratamentos 1 -->
+<section class="slide">
+  <h1>Tratamentos realizados (1/2)</h1>
+  <table>
+    <tr><th style="width:22%">Problema</th><th style="width:31%">Método</th><th>Por quê</th><th style="width:10%">Base</th></tr>
+    <tr><td><b>Tipos</b><br>tudo lido como texto</td><td>Valores como número, datas como data, criação da competência (ano-mês)</td>
+        <td>Cada atributo com o tipo da sua natureza: valor monetário é numérico de razão; categoria e UF são nominais</td><td class="ref">PP</td></tr>
+    <tr><td><b>Nomes inconsistentes</b><br>4,6 mil documentos com mais de um nome</td><td>Fornecedor identificado pelo CNPJ/CPF só com dígitos; nome canônico = grafia mais frequente</td>
+        <td>Identificação de entidades e resolução de conflitos na integração; unificar identidades é pré-requisito para uma rede fiel</td><td class="ref">PP, W19, G17</td></tr>
+    <tr><td><b>Códigos internos e lideranças</b><br>RAMAL, celular funcional, <code>000…0001-0</code></td><td>Documento que falha no dígito verificador = código interno; sem deputado = liderança. Marcados e fora da rede</td>
+        <td>Valores padrão que ocultam a entidade: um único código juntaria empresas diferentes (Adobe, Zoom, Uber…)</td><td class="ref">PP, O23</td></tr>
+    <tr><td><b>Negativos e glosas</b><br>~30 mil valores líquidos negativos</td><td>Análise sobre o valor líquido (documento − glosa); compensações marcadas e à parte</td>
+        <td>São estornos de bilhetes e do auxílio-moradia, não despesas; distorceriam médias e quartis</td><td class="ref">PP</td></tr>
+  </table>
+  <div class="nota">PP: slides de Pré-Processamento · G17: Gomes et al. (2017) · O23: Oliveira et al. (2023) · W19: Wachs et al. (2019)</div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 · tratamentos 2 -->
+<section class="slide">
+  <h1>Tratamentos realizados (2/2)</h1>
+  <table>
+    <tr><th style="width:22%">Problema</th><th style="width:31%">Método</th><th>Por quê</th><th style="width:10%">Base</th></tr>
+    <tr><td><b>Teto diferente por UF</b><br>R$ 36,6 mil (DF) a R$ 51,4 mil (RR)</td><td><code>pct_teto_uf</code> = valor líquido ÷ teto mensal da UF</td>
+        <td>Normalização elimina o viés de escala; a anomalia só existe dentro de um contexto, e a UF é um deles</td><td class="ref">PP, G17, A24</td></tr>
+    <tr><td><b>Anos diferentes</b><br>inflação entre 2023 e 2025</td><td><code>vlr_real</code> = valor × índice IPCA (dez/2025) ÷ índice da competência</td>
+        <td>Transformação para comparar anos; o trabalho anterior sobre a CEAP usa o valor atualizado pelo IPCA</td><td class="ref">PP, G17</td></tr>
+    <tr><td><b>Fornecedores hub</b><br>aéreas e postos de Brasília</td><td>Centralidade de grau relativa ≥ 0,10 (atende 10 % ou mais dos deputados): fora da projeção deputado-deputado; mantidos em P3</td>
+        <td>Ligariam todos os deputados entre si e apagariam as comunidades; graus heterogêneos refletem porte, não risco</td><td class="ref">MG, W19</td></tr>
+  </table>
+  <div class="grade g2" style="margin-top:14px; grid-template-columns: 1fr 1fr;">
+    <div class="cartao"><h2>Nenhuma linha é apagada</h2><p>O que fica fora de uma análise recebe uma marcação (<code>eh_lideranca</code>,
+      <code>eh_codigo_interno</code>, <code>eh_compensacao</code>, <code>eh_fornecedor_hub</code>). Cada análise filtra pelas marcações, e a base continua completa e auditável.</p></div>
+    <div class="cartao"><h2>Limitação conhecida</h2><p>O arquivo de 2025 não traz passagens aéreas SIGEPA de agosto a dezembro.
+      Os valores não foram imputados; comparações entre anos devem considerar essa lacuna.</p></div>
+  </div>
+  <div class="nota">MG: slides de Mineração de Grafos · A24: Abreu et al. (2024)</div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 · tratamentos em números -->
+<section class="slide">
+  <h1>Efeito dos tratamentos</h1>
+  <div class="grade g-fig">
+    <div class="grade g2" style="gap:12px">
+      <div class="cartao"><div class="rotulo">Fornecedores</div><div class="valor" style="font-size:21px">43.040 → 40.003</div><p>nomes distintos → documentos únicos</p></div>
+      <div class="cartao"><div class="rotulo">Códigos internos</div><div class="valor">30.328</div><p>reembolsos fora da rede (4,5 %)</p></div>
+      <div class="cartao"><div class="rotulo">Compensações</div><div class="valor">29.920</div><p>−R$ 34,3 mi, tratados à parte</p></div>
+      <div class="cartao"><div class="rotulo">Lideranças</div><div class="valor">2.695</div><p>sem deputado nem UF</p></div>
+      <div class="cartao"><div class="rotulo">Valor corrigido</div><div class="valor">R$ 782,7 mi</div><p>R$ 736,3 mi nominais, em R$ de dez/2025</p></div>
+      <div class="cartao"><div class="rotulo">Hubs</div><div class="valor">52</div><p>fornecedores, presentes em 38 % dos reembolsos</p></div>
+    </div>
+    <div class="figura">
+      <img src="figuras/grau_fornecedores.svg" alt="Distribuição do grau dos fornecedores">
+      <div class="legenda">Grau dos fornecedores na rede deputado-fornecedor (escalas log). A maioria atende 1 ou 2 deputados; poucos atendem centenas.</div>
+    </div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 · base final -->
+<section class="slide">
+  <h1>Base final</h1>
+  <div class="grade g2" style="grid-template-columns: 1fr 1.15fr;">
+    <div>
+      <div class="grade g2" style="gap:12px; margin-bottom:14px">
+        <div class="cartao"><div class="rotulo">Linhas</div><div class="valor">674.785</div><p>um reembolso por linha</p></div>
+        <div class="cartao"><div class="rotulo">Colunas</div><div class="valor">28</div><p>de 32 originais</p></div>
+      </div>
+      <ul class="pequeno">
+        <li><b>Seleção de atributos:</b> saem identificadores redundantes (<code>cpf</code>, <code>nuDeputadoId</code>, <code>txtCNPJCPF</code>) e colunas quase vazias</li>
+        <li><b>Novas colunas:</b> <code>fornecedor_id</code>, <code>pct_teto_uf</code>, <code>vlr_real</code> e as quatro marcações</li>
+        <li><b>Arquivos:</b> Parquet e CSV comprimido, dicionário de dados (tipo, descrição, origem, % vazio) e metadados (fontes, <i>hashes</i>, contagens, versões)</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Subconjunto</th><th>Filtro</th><th>Registros</th></tr>
+        <tr><td>P1 · reembolsos</td><td>deputado, valor líquido &gt; 0</td><td>641.956</td></tr>
+        <tr><td>P3 · rede deputado-fornecedor</td><td>sem liderança, código interno e compensação</td><td>611.960</td></tr>
+        <tr><td>P2 · projeção deputado-deputado</td><td>rede acima, sem hubs</td><td>802 deputados</td></tr>
+      </table>
+      <table class="compacta" style="margin-top:12px">
+        <tr><th>Período</th><th>Deputados</th><th>Partidos</th><th>UFs</th><th>Fornecedores</th></tr>
+        <tr><td>jan/2023 a dez/2025</td><td>842</td><td>26</td><td>27</td><td>40.003</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="nota">Base e código: &lt;link do repositório&gt; · pasta <code>dados/final/</code></div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 · variáveis -->
+<section class="slide">
+  <h1>Variáveis</h1>
+  <table>
+    <tr><th style="width:24%">Papel</th><th>Variável</th><th style="width:12%">Questão</th></tr>
+    <tr><td>Analisada (escore)</td><td>log do valor corrigido de cada reembolso, transformado em escore de anomalia</td><td>P1</td></tr>
+    <tr><td>Contexto</td><td>categoria da despesa, UF do deputado, competência (ano-mês)</td><td>P1</td></tr>
+    <tr><td>Analisada</td><td>comunidade do deputado (Louvain)</td><td>P2</td></tr>
+    <tr><td>Comparação externa</td><td>partido do deputado; UF como controle</td><td>P2</td></tr>
+    <tr><td>Peso das arestas</td><td>nº de fornecedores em comum (P2); valor pago corrigido (P3)</td><td>P2, P3</td></tr>
+    <tr><td>Analisada</td><td>grau, intermediação e PageRank do fornecedor</td><td>P3</td></tr>
+  </table>
+  <p class="pequeno" style="margin-top:14px">Pesquisa exploratória e sem rótulo: a variável “analisada” é a que cada técnica produz e ranqueia; não há hipótese causal.</p>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 · P1 -->
+<section class="slide">
+  <h1>P1 · Reembolsos atípicos</h1>
+  <div class="grade g2" style="grid-template-columns: 1fr 1.08fr;">
+    <div>
+      <p style="margin-bottom:10px">Cada reembolso é comparado com os da <b>mesma categoria e UF</b> (contexto, A24), sobre o log do valor corrigido.</p>
+      <table class="compacta">
+        <tr><th>Detector</th><th>Critério</th><th>Marcados</th></tr>
+        <tr><td>Box-plot (IQR)</td><td>&gt; Q3 + 1,5 × IQR</td><td>10.015</td></tr>
+        <tr><td><i>z</i>-score</td><td><i>z</i> &gt; 3 no grupo</td><td>5.114</td></tr>
+        <tr><td>Resíduo de regressão</td><td>resíduo padronizado &gt; 3</td><td>5.636</td></tr>
+        <tr><td><b>Consenso</b></td><td>marcado pelos 3</td><td><b>4.423</b></td></tr>
+      </table>
+      <ul class="pequeno" style="margin-top:10px">
+        <li>Regressão sobre categoria, UF e competência (R² = 0,61)</li>
+        <li>Saída: ranking pelo consenso e pela posição média nos três escores</li>
+        <li>Consenso: 0,7 % dos reembolsos, R$ 18,7 mi</li>
+      </ul>
+    </div>
+    <div class="figura">
+      <img src="figuras/p1_combustivel.svg" alt="Distribuição dos valores de combustível">
+      <div class="legenda">Combustíveis: notas de milhares de reais num mesmo posto, mês após mês, quando o reembolso típico fica na casa das centenas.</div>
+    </div>
+  </div>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 · P2 -->
+<section class="slide">
+  <h1>P2 · Comunidades de deputados × partidos</h1>
+  <div class="grade g2" style="grid-template-columns: 1fr 1.12fr;">
+    <div>
+      <ul class="etapas">
+        <li><b>Projeção:</b> deputados ligados pelo nº de fornecedores em comum, como as empresas ligadas por licitações em comum em P22</li>
+        <li><b>Louvain:</b> maximiza a modularidade; 10 sementes, todas com Q = 0,30</li>
+        <li><b>Comparação:</b> pureza das comunidades e modularidade da partição por partido</li>
+      </ul>
+      <table class="compacta" style="margin-top:8px">
+        <tr><th>Partição</th><th>Pureza</th><th>Modularidade</th></tr>
+        <tr><td>Louvain (10 comunidades)</td><td>–</td><td>0,30</td></tr>
+        <tr><td>Por partido</td><td>0,18</td><td>0,01</td></tr>
+        <tr><td>Por UF (controle)</td><td>0,57</td><td>0,28</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:10px">Os grupos não seguem os partidos: seguem a geografia dos fornecedores.</p>
+    </div>
+    <div class="figura">
+      <img src="figuras/p2_comunidades_partidos.svg" alt="Comunidades por partido">
+      <div class="legenda">Composição partidária das comunidades; à esquerda, o tamanho e a UF mais comum de cada uma.</div>
+    </div>
+  </div>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 · P3 -->
+<section class="slide">
+  <h1>P3 · Fornecedores centrais</h1>
+  <div class="grade g2" style="grid-template-columns: 1fr 1.08fr;">
+    <div>
+      <p style="margin-bottom:10px">Rede bipartida deputado-fornecedor (W19), peso = valor pago corrigido: 40.763 nós e 96.487 arestas.</p>
+      <table class="compacta">
+        <tr><th>Medida</th><th>O que indica</th></tr>
+        <tr><td>Grau</td><td>quantos deputados o fornecedor atende</td></tr>
+        <tr><td>Intermediação</td><td>presença nos caminhos mais curtos entre outros nós (aprox. com 300 origens)</td></tr>
+        <tr><td>PageRank</td><td>importância ponderada pelo valor recebido</td></tr>
+      </table>
+      <ul class="pequeno" style="margin-top:10px">
+        <li><b>Concentram deputados:</b> postos e restaurantes de Brasília (grau até 82 fora dos hubs)</li>
+        <li><b>Concentram valores:</b> locadoras de veículos, com até R$ 5 mi vindos de poucas dezenas de deputados</li>
+      </ul>
+    </div>
+    <div class="figura">
+      <img src="figuras/p3_fornecedores.svg" alt="Grau e valor dos fornecedores">
+      <div class="legenda">Cada ponto é um fornecedor. Medidas escolhidas com base em P22 (grau ponderado, intermediação, PageRank).</div>
+    </div>
+  </div>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 · avaliação -->
+<section class="slide">
+  <h1>Procedimentos de avaliação</h1>
+  <div class="grade g2">
+    <div>
+      <h2>1 · Concordância entre métodos</h2>
+      <p class="pequeno" style="margin-bottom:8px">Se técnicas diferentes apontam os mesmos casos, o sinal não é artefato de um critério.</p>
+      <table class="compacta">
+        <tr><th>P1 · par de detectores</th><th>Jaccard</th><th>Top-1000</th><th>Spearman</th></tr>
+        <tr><td>IQR × <i>z</i>-score</td><td>0,51</td><td>0,60</td><td>0,98</td></tr>
+        <tr><td>IQR × regressão</td><td>0,55</td><td>0,72</td><td>0,95</td></tr>
+        <tr><td><i>z</i>-score × regressão</td><td>0,70</td><td>0,53</td><td>0,97</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:8px">P3 · Spearman: grau × intermediação = 0,98; valor × PageRank = 0,98; grau × valor = 0,38.</p>
+    </div>
+    <div>
+      <h2>2 · Precisão na inspeção</h2>
+      <p class="pequeno" style="margin-bottom:8px">Os 50 casos de maior escore de P1 e de P3 são abertos pela nota fiscal e classificados (A24):</p>
+      <table class="compacta">
+        <tr><th>Categoria</th><th>Significado</th></tr>
+        <tr><td>A</td><td>indício forte de irregularidade</td></tr>
+        <tr><td>B</td><td>indício moderado</td></tr>
+        <tr><td>C</td><td>sem indício (falso positivo)</td></tr>
+        <tr><td>D</td><td>indeterminado</td></tr>
+      </table>
+      <p class="pequeno" style="margin-top:8px"><b>Precisão = (A + B) / (A + B + C)</b>, nos 50 primeiros, como em P22 (slides MV).</p>
+    </div>
+  </div>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 · material -->
+<section class="slide">
+  <h1>Material</h1>
+  <div class="grade g3">
+    <div class="cartao"><h2>Dados</h2><ul>
+      <li>CEAP 2023–2025, Dados Abertos da Câmara</li>
+      <li>Teto por UF: Ato da Mesa 43/2009, redação do Ato 270/2023</li>
+      <li>IPCA mensal: Banco Central, série 433</li></ul></div>
+    <div class="cartao"><h2>Software</h2><ul>
+      <li>Python 3.14, Jupyter</li>
+      <li>pandas 3.1, NumPy 2.5, SciPy 1.18</li>
+      <li>scikit-learn 1.9</li>
+      <li>NetworkX 3.7 (Louvain, centralidades)</li>
+      <li>Matplotlib 3.11, PyArrow 26</li></ul></div>
+    <div class="cartao"><h2>Infraestrutura</h2><ul>
+      <li>Computador pessoal, Linux, 12 núcleos, 16 GB de RAM</li>
+      <li>Execução completa do notebook em ~2,5 min</li>
+      <li>Fichas de inspeção em CSV (rótulos A–D)</li></ul></div>
+  </div>
+  <p class="pequeno" style="margin-top:16px">As versões exatas ficam registradas no próprio notebook e no <code>metadados.json</code> da base final.</p>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 · trabalhos relacionados -->
+<section class="slide">
+  <h1>Trabalhos relacionados</h1>
+  <table class="compacta">
+    <tr><th style="width:23%">Trabalho</th><th style="width:16%">Dados</th><th style="width:22%">Técnica</th><th>Como orienta este estudo</th></tr>
+    <tr><td>Gomes et al. (2017), ICMLA</td><td>CEAP 2009–2017</td><td><i>Autoencoders</i></td><td>Mesmos dados; correção pelo IPCA; teto por UF; CNPJ como chave</td></tr>
+    <tr><td>Abreu et al. (2024), ERBD</td><td>Notas fiscais públicas</td><td>LOF, Isolation Forest, SOM</td><td>Anomalia depende do contexto; inspeção manual dos casos do topo (A–D)</td></tr>
+    <tr><td>Pereira et al. (2022), WCGE</td><td>Licitações</td><td>Redes complexas e centralidade</td><td>Peso = vínculos em comum; grau, intermediação, PageRank; precisão no top-50</td></tr>
+    <tr><td>Oliveira et al. (2023), BraSNAM</td><td>Licitações</td><td>Ranqueamento por alertas em rede</td><td>Remoção de identificadores mascarados; saída em ranking de prioridade</td></tr>
+    <tr><td>Wachs et al. (2019), arXiv</td><td>4 mi de contratos (UE)</td><td>Redes bipartidas</td><td>Rede comprador-fornecedor; unificar identidades; graus heterogêneos</td></tr>
+  </table>
+  <div class="cartao" style="margin-top:14px"><p><b>Diferencial:</b> os trabalhos de rede usam licitações, e o único sobre a CEAP não usa redes.
+    Aqui combinamos, na CEAP, outliers por categoria e UF, normalizados pelo teto e pela inflação, com a rede deputado-fornecedor.</p></div>
+  <div class="num">15</div>
+</section>
+
+<!-- 16 · disponibilização -->
+<section class="slide">
+  <h1>Disponibilização e próximos passos</h1>
+  <div class="grade g2">
+    <div class="cartao"><h2>Acesso</h2><ul>
+      <li><b>Código e base final:</b> &lt;link do repositório&gt;</li>
+      <li><b>Dados brutos:</b> camara.leg.br/cotas, conferíveis pelos <i>hashes</i> nos metadados</li>
+      <li><b>Reprodução:</b> instalar <code>requirements.txt</code> e executar o notebook do início ao fim</li></ul></div>
+    <div class="cartao"><h2>Próximos passos</h2><ul>
+      <li>Inspecionar os 50 casos do topo de P1 e P3 e calcular a precisão</li>
+      <li>Analisar a sensibilidade ao limiar de hub e à resolução do Louvain</li>
+      <li>Avaliar o cruzamento com a base de CNPJ da Receita Federal</li></ul></div>
+  </div>
+  <div class="num">16</div>
+</section>
+
+</body>
+</html>
